@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Fitness</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>🏋️ AI Fitness</h1>
+            <div class="user-menu">
+                <span id="userEmail"></span>
+                <button onclick="logout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab active" onclick="showTab('chat')">Chat</button>
+        <button class="tab" onclick="showTab('workout')">Workouts</button>
+        <button class="tab" onclick="showTab('nutrition')">Nutrition</button>
+        <button class="tab" onclick="showTab('progress')">Progress</button>
+        <button class="tab" onclick="showTab('subscription')">Premium</button>
+    </nav>
+
+    <!-- Chat Tab -->
+    <div id="chatTab" class="tab-content active">
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <h2>Welcome to AI Fitness Coach!</h2>
+                    <p>Ask me anything about workouts, nutrition, or fitness goals.</p>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <form id="chatForm">
+                    <input type="text" id="chatInput" placeholder="Ask your fitness question..." required>
+                    <button type="submit" class="btn btn-primary">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workout Tab -->
+    <div id="workoutTab" class="tab-content">
+        <div class="content-container">
+            <h2>Your Workouts</h2>
+            <button onclick="createWorkout()" class="btn btn-primary">Create New Workout</button>
+            <div id="workoutList" class="item-list">
+                <p class="empty-state">No workouts yet. Create your first workout!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nutrition Tab -->
+    <div id="nutritionTab" class="tab-content">
+        <div class="content-container">
+            <h2>Nutrition Tracking</h2>
+            <button onclick="logMeal()" class="btn btn-primary">Log Meal</button>
+            <div id="nutritionList" class="item-list">
+                <p class="empty-state">No meals logged yet. Start tracking!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Tab -->
+    <div id="progressTab" class="tab-content">
+        <div class="content-container">
+            <h2>Your Progress</h2>
+            <button onclick="addProgress()" class="btn btn-primary">Add Progress</button>
+            <div id="progressList" class="item-list">
+                <p class="empty-state">No progress entries yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Tab -->
+    <div id="subscriptionTab" class="tab-content">
+        <div class="content-container">
+            <h2>Premium Subscription</h2>
+            <div class="subscription-info">
+                <div class="plan-card">
+                    <h3>Free Plan</h3>
+                    <p>Basic features</p>
+                    <ul>
+                        <li>AI Chat (limited)</li>
+                        <li>Basic workout tracking</li>
+                    </ul>
+                </div>
+                <div class="plan-card premium">
+                    <h3>Premium Plan</h3>
+                    <p>$9.99/month</p>
+                    <ul>
+                        <li>Unlimited AI Chat</li>
+                        <li>Advanced analytics</li>
+                        <li>Personalized plans</li>
+                    </ul>
+                    <button onclick="upgradeToPremium()" class="btn btn-primary">Upgrade</button>
+                </div>
+            </div>
+            <div id="subscriptionStatus"></div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Load JS files -->
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/workout.js"></script>
+    <script src="js/nutrition.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/subscription.js"></script>
+
+    <script>
+        // Check auth on load
+        const token = localStorage.getItem('authToken');
+        const user = localStorage.getItem('currentUser');
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+            currentUser = JSON.parse(user);
+            document.getElementById('userEmail').textContent = currentUser.email;
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            showToast('Logged out successfully', 'success');
+            setTimeout(() => window.location.href = 'index.html', 500);
+        }
+
+        // Setup chat form
+        document.getElementById('chatForm').addEventListener('submit', handleChat);
+    </script>
+</body>
+</html>

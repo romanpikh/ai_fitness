@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.core.database import engine, Base
 from app.core.logging import setup_logging
 from app.users.routers import router as user_router
@@ -12,6 +13,15 @@ from app.routers.subscription import router as subscription_router
 setup_logging()
 
 app = FastAPI(title="AI Fitness & Nutrition Chat API")
+
+# Add CORS middleware to allow frontend requests
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, specify exact origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(user_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1", tags=["chat"])
