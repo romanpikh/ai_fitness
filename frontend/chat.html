@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fitness Coach - Chat</title>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/chat-modern.css">
+    <style>
+        :root {
+            --primary-900: #1a1f36;
+            --primary-800: #2d3561;
+            --primary-700: #3d4574;
+            --accent-500: #0ea5e9;
+            --accent-600: #0284c7;
+            --success-500: #10b981;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --white: #ffffff;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+        }
+
+        .chat-page-container {
+            height: 100vh;
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-page-container">
+        <!-- Sidebar -->
+        <div class="chat-sidebar">
+            <div class="sidebar-header">
+                <h2 class="chat-logo">FitAI</h2>
+                <p>Your personal coach</p>
+            </div>
+
+            <button class="new-chat-btn" onclick="clearChat()">
+                ✨ New Chat
+            </button>
+
+            <div class="quick-prompts">
+                <h3>Quick Start</h3>
+                <div class="prompt-item" onclick="usePrompt('Create me a workout plan for building muscle')">
+                    <span class="prompt-icon">💪</span>
+                    Create workout plan
+                </div>
+                <div class="prompt-item" onclick="usePrompt('I need a meal plan for weight loss')">
+                    <span class="prompt-icon">🥗</span>
+                    Meal planning
+                </div>
+                <div class="prompt-item" onclick="usePrompt('How do I improve my squat form?')">
+                    <span class="prompt-icon">🎯</span>
+                    Exercise form tips
+                </div>
+                <div class="prompt-item" onclick="usePrompt('What supplements should I take?')">
+                    <span class="prompt-icon">💊</span>
+                    Supplement advice
+                </div>
+                <div class="prompt-item" onclick="usePrompt('Track my progress and suggest next steps')">
+                    <span class="prompt-icon">📊</span>
+                    Progress tracking
+                </div>
+                <div class="prompt-item" onclick="usePrompt('I feel unmotivated, help me get back on track')">
+                    <span class="prompt-icon">🔥</span>
+                    Motivation boost
+                </div>
+
+                <h3 style="margin-top: 20px;">Settings</h3>
+                <div class="prompt-item" onclick="window.location.href='profile.html'">
+                    <span class="prompt-icon">👤</span>
+                    Profile
+                </div>
+                <div class="prompt-item" onclick="window.location.href='app.html'">
+                    <span class="prompt-icon">🏠</span>
+                    Dashboard
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat -->
+        <div class="chat-main">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <div class="ai-avatar">🤖</div>
+                    <div class="chat-header-info">
+                        <h1>AI Coach</h1>
+                        <div class="status">
+                            <span class="status-dot"></span>
+                            <span>Online & Ready</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="window.location.href='app.html'" title="Back to Dashboard">🏠</button>
+                    <button class="icon-btn" onclick="clearChat()" title="Clear Chat">🗑️</button>
+                </div>
+            </div>
+
+            <div class="chat-wrapper">
+                <div class="chat-messages-enhanced" id="chatMessages">
+                    <div class="welcome-message-enhanced">
+                        <h2>👋 Welcome to Your AI Fitness Coach!</h2>
+                        <p>I'm here to help you reach your fitness goals.<br>Ask me anything about workouts, nutrition, or training advice!</p>
+                    </div>
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div class="chat-input-enhanced">
+                    <form id="chatForm">
+                        <div class="input-wrapper">
+                            <div class="input-container">
+                                <textarea
+                                    id="chatInput"
+                                    placeholder="Type your fitness question here... (Shift + Enter for new line)"
+                                    required
+                                    autofocus
+                                    rows="1"
+                                ></textarea>
+                                <div class="input-footer">
+                                    <span class="char-counter"><span id="charCount">0</span> / 2000</span>
+                                    <button type="submit" class="send-icon-btn" id="sendBtn" title="Send message">
+                                        <span class="send-icon"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        async function handleChatEnhanced(event) {
+            event.preventDefault();
+
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addMessageToChat(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            updateCharCount();
+
+            // Show typing indicator
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.classList.add('show');
+
+            try {
+                const response = await apiCall('/chat', {
+                    method: 'POST',
+                    body: JSON.stringify({ message })
+                });
+
+                // Hide typing indicator
+                typingIndicator.classList.remove('show');
+
+                // Add AI response
+                addMessageToChat(response.reply, 'assistant');
+
+                // Save to localStorage
+                saveChatHistory();
+            } catch (error) {
+                typingIndicator.classList.remove('show');
+                addMessageToChat('Sorry, there was an error processing your request. Please try again.', 'error');
+                showToast(error.message || 'Chat error', 'error');
+            }
+        }
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+        }
+
+        // Update character counter
+        function updateCharCount() {
+            const input = document.getElementById('chatInput');
+            const count = input.value.length;
+            document.getElementById('charCount').textContent = count;
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = count === 0 || count > 2000;
+        }
+
+        // Handle Enter key (send on Enter, new line on Shift+Enter)
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+            }
+        }
+
+        function addMessageToChat(text, type) {
+            const chatMessages = document.getElementById('chatMessages');
+
+            // Remove welcome message if exists
+            const welcomeMessage = chatMessages.querySelector('.welcome-message-enhanced');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+
+            const messageGroup = document.createElement('div');
+            messageGroup.className = `message-group ${type}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${type === 'user' ? 'user-avatar' : 'ai-avatar-small'}`;
+            avatar.textContent = type === 'user' ? '👤' : '🤖';
+
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+
+            const messageHeader = document.createElement('div');
+            messageHeader.className = 'message-header';
+
+            const sender = document.createElement('span');
+            sender.className = 'message-sender';
+            sender.textContent = type === 'user' ? 'You' : 'AI Coach';
+
+            const time = document.createElement('span');
+            time.className = 'message-time';
+            time.textContent = getCurrentTime();
+
+            messageHeader.appendChild(sender);
+            messageHeader.appendChild(time);
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+
+            messageContent.appendChild(messageHeader);
+            messageContent.appendChild(bubble);
+
+            // Add actions for assistant messages
+            if (type === 'assistant') {
+                const actions = document.createElement('div');
+                actions.className = 'message-actions';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'message-action-btn';
+                copyBtn.textContent = '📋 Copy';
+                copyBtn.onclick = () => {
+                    navigator.clipboard.writeText(text);
+                    showToast('Copied to clipboard!', 'success');
+                };
+
+                actions.appendChild(copyBtn);
+                messageContent.appendChild(actions);
+            }
+
+            messageGroup.appendChild(avatar);
+            messageGroup.appendChild(messageContent);
+            chatMessages.appendChild(messageGroup);
+
+            // Scroll to bottom
+            chatMessages.scrollTo({
+                top: chatMessages.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function usePrompt(prompt) {
+            document.getElementById('chatInput').value = prompt;
+            document.getElementById('chatInput').focus();
+        }
+
+        function clearChat() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="welcome-message-enhanced">
+                    <h2>👋 Welcome to Your AI Fitness Coach!</h2>
+                    <p>I'm here to help you reach your fitness goals.<br>Ask me anything about workouts, nutrition, or training advice!</p>
+                </div>
+            `;
+            localStorage.removeItem('chatHistory');
+            showToast('Chat cleared!', 'success');
+        }
+
+        function saveChatHistory() {
+            const messages = document.querySelectorAll('.message-group');
+            const history = Array.from(messages).map(msg => ({
+                type: msg.classList.contains('user') ? 'user' : 'assistant',
+                text: msg.querySelector('.message-bubble').textContent,
+                time: msg.querySelector('.message-time').textContent
+            }));
+            localStorage.setItem('chatHistory', JSON.stringify(history));
+        }
+
+        function loadChatHistory() {
+            const history = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            if (history.length > 0) {
+                document.querySelector('.welcome-message-enhanced')?.remove();
+                history.forEach(msg => {
+                    addMessageToChat(msg.text, msg.type);
+                });
+            }
+        }
+
+        // Setup
+        document.getElementById('chatForm').addEventListener('submit', handleChatEnhanced);
+
+        const chatInput = document.getElementById('chatInput');
+        chatInput.addEventListener('input', function() {
+            autoResize(this);
+            updateCharCount();
+        });
+        chatInput.addEventListener('keydown', handleKeyPress);
+
+        loadChatHistory();
+        updateCharCount();
+    </script>
+</body>
+</html>

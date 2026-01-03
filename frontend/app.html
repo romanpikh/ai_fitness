@@ -9,36 +9,131 @@
 <body>
     <header class="header">
         <div class="header-content">
-            <h1>🏋️ AI Fitness</h1>
+            <h1 class="app-logo">FitAI</h1>
             <div class="user-menu">
                 <span id="userEmail"></span>
+                <button onclick="window.location.href='profile.html'" class="btn btn-secondary" style="margin-right: 10px;">Profile</button>
                 <button onclick="logout()" class="btn btn-secondary">Logout</button>
             </div>
         </div>
     </header>
 
     <nav class="tabs">
-        <button class="tab active" onclick="showTab('chat')">Chat</button>
-        <button class="tab" onclick="showTab('workout')">Workouts</button>
+        <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+        <button class="tab" onclick="window.location.href='chat.html'">Chat</button>
+        <!-- TODO: MVP - Uncomment when ready to add more features -->
+        <!-- <button class="tab" onclick="showTab('workout')">Workouts</button>
         <button class="tab" onclick="showTab('nutrition')">Nutrition</button>
         <button class="tab" onclick="showTab('progress')">Progress</button>
-        <button class="tab" onclick="showTab('subscription')">Premium</button>
+        <button class="tab" onclick="showTab('subscription')">Premium</button> -->
     </nav>
 
-    <!-- Chat Tab -->
-    <div id="chatTab" class="tab-content active">
-        <div class="chat-container">
-            <div class="chat-messages" id="chatMessages">
-                <div class="welcome-message">
-                    <h2>Welcome to AI Fitness Coach!</h2>
-                    <p>Ask me anything about workouts, nutrition, or fitness goals.</p>
+    <!-- Dashboard Tab -->
+    <div id="dashboardTab" class="tab-content active">
+        <div class="content-container dashboard-container">
+            <!-- Welcome Section -->
+            <div class="dashboard-welcome">
+                <h2>Welcome back, <span id="dashboardUserName">Champion</span>! 💪</h2>
+                <p class="motivational-quote" id="motivationalQuote">Your only limit is you!</p>
+            </div>
+
+            <!-- Quick Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏋️</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="workoutsThisWeek">0</div>
+                        <div class="stat-label">Workouts This Week</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalCalories">0</div>
+                        <div class="stat-label">Calories Burned</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="weightChange">-</div>
+                        <div class="stat-label">Weight Change</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="currentStreak">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
                 </div>
             </div>
-            <div class="chat-input-container">
-                <form id="chatForm">
-                    <input type="text" id="chatInput" placeholder="Ask your fitness question..." required>
-                    <button type="submit" class="btn btn-primary">Send</button>
-                </form>
+
+            <!-- Progress Chart -->
+            <div class="chart-container">
+                <h3>Weight Progress (Last 30 Days)</h3>
+                <div class="progress-chart">
+                    <canvas id="weightChart" width="800" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <!-- MVP Features -->
+                    <button class="action-btn" onclick="window.location.href='chat.html'">
+                        <span class="action-icon">💬</span>
+                        <span>Ask AI Coach</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='workout-logger.html'">
+                        <span class="action-icon">🏋️</span>
+                        <span>Log Workout</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='nutrition.html'">
+                        <span class="action-icon">🥗</span>
+                        <span>Nutrition Tracker</span>
+                    </button>
+
+                    <!-- TODO: MVP - Future features to uncomment later -->
+                    <!--
+                    <button class="action-btn" onclick="window.location.href='timer.html'">
+                        <span class="action-icon">⏱️</span>
+                        <span>Workout Timer</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='calendar.html'">
+                        <span class="action-icon">📅</span>
+                        <span>Training Calendar</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='workout-plans.html'">
+                        <span class="action-icon">📋</span>
+                        <span>Workout Plans</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='workout-history.html'">
+                        <span class="action-icon">📖</span>
+                        <span>Workout History</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='exercises.html'">
+                        <span class="action-icon">💪</span>
+                        <span>Exercise Library</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='progress.html'">
+                        <span class="action-icon">📊</span>
+                        <span>Track Progress</span>
+                    </button>
+                    -->
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="recent-activity">
+                <h3>Recent Activity</h3>
+                <div id="recentActivityList" class="activity-list">
+                    <p class="empty-state">No recent activity. Start your fitness journey now!</p>
+                </div>
             </div>
         </div>
     </div>
@@ -114,7 +209,7 @@
     <script src="js/config.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/chat.js"></script>
+    <script src="js/dashboard.js"></script>
     <script src="js/workout.js"></script>
     <script src="js/nutrition.js"></script>
     <script src="js/progress.js"></script>
@@ -140,9 +235,6 @@
             showToast('Logged out successfully', 'success');
             setTimeout(() => window.location.href = 'index.html', 500);
         }
-
-        // Setup chat form
-        document.getElementById('chatForm').addEventListener('submit', handleChat);
     </script>
 </body>
 </html>

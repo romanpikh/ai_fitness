@@ -33,25 +33,5 @@ function displayNutrition(meals) {
 }
 
 function logMeal() {
-    const name = prompt('Enter meal name:');
-    if (!name) return;
-
-    const calories = parseInt(prompt('Calories:') || '0');
-    const protein = parseInt(prompt('Protein (g):') || '0');
-    const carbs = parseInt(prompt('Carbs (g):') || '0');
-    const fat = parseInt(prompt('Fat (g):') || '0');
-
-    showLoading();
-    apiCall('/nutrition', {
-        method: 'POST',
-        body: JSON.stringify({ name, calories, protein, carbs, fat })
-    })
-        .then(() => {
-            showToast('Meal logged!', 'success');
-            loadNutrition();
-        })
-        .catch(error => {
-            showToast(error.message || 'Failed to log meal', 'error');
-        })
-        .finally(hideLoading);
+    window.location.href = 'meal-create.html';
 }

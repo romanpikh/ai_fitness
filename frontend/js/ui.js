@@ -43,6 +43,11 @@ function showTab(tabName) {
 
 function loadTabData(tabName) {
     switch(tabName) {
+        case 'dashboard':
+            if (typeof initDashboard === 'function') {
+                initDashboard();
+            }
+            break;
         case 'workout':
             loadWorkouts();
             break;
@@ -57,3 +62,33 @@ function loadTabData(tabName) {
             break;
     }
 }
+
+// Modal Functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('show');
+        modal.style.display = 'flex';
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+        // Reset form if exists
+        const form = modal.querySelector('form');
+        if (form) {
+            form.reset();
+        }
+    }
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', (event) => {
+    if (event.target.classList.contains('modal')) {
+        event.target.classList.remove('show');
+        event.target.style.display = 'none';
+    }
+});

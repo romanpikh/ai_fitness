@@ -33,22 +33,5 @@ function displayProgress(progressData) {
 }
 
 function addProgress() {
-    const weight = parseFloat(prompt('Enter your weight (kg):') || '0');
-    if (!weight) return;
-
-    const notes = prompt('Any notes? (optional)') || '';
-
-    showLoading();
-    apiCall('/progress', {
-        method: 'POST',
-        body: JSON.stringify({ weight, notes })
-    })
-        .then(() => {
-            showToast('Progress saved!', 'success');
-            loadProgress();
-        })
-        .catch(error => {
-            showToast(error.message || 'Failed to save progress', 'error');
-        })
-        .finally(hideLoading);
+    window.location.href = 'progress-create.html';
 }

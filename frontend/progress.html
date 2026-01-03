@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Tracker - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+    <style>
+        .progress-page {
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-header {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .progress-header h1 {
+            color: white;
+            font-size: 36px;
+            margin: 0 0 10px 0;
+        }
+
+        .progress-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .progress-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Stats Overview */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-overview-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stat-overview-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .stat-overview-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-overview-label {
+            font-size: 14px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-overview-change {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .stat-overview-change.positive {
+            color: #51cf66;
+        }
+
+        .stat-overview-change.negative {
+            color: #ff6b6b;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .chart-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .chart-period-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .period-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .period-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .period-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .chart-canvas {
+            margin-bottom: 20px;
+        }
+
+        /* Measurements Grid */
+        .measurements-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .measurements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .measurement-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .measurement-label {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .measurement-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .measurement-change {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .measurement-change.improved {
+            color: #51cf66;
+        }
+
+        .measurement-change.worsened {
+            color: #ff6b6b;
+        }
+
+        /* History Timeline */
+        .history-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .history-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-entry {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .history-entry:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .history-date {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .history-measurements {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .history-measurement {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-measurement-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .history-measurement-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .history-delete-btn {
+            background: #ff6b6b;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-delete-btn:hover {
+            background: #fa5252;
+            transform: scale(1.1);
+        }
+
+        /* Add Progress Button */
+        .add-progress-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .add-progress-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Add Progress Modal */
+        .add-progress-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .add-progress-modal.show {
+            display: flex;
+        }
+
+        .modal-content-progress {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            float: right;
+            background: #f0f0f0;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #667eea;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            clear: both;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-unit {
+            color: #999;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <div class="progress-page">
+        <div class="progress-header">
+            <h1>📊 Progress Tracker</h1>
+            <p>Track your body measurements and see your transformation</p>
+            <button class="btn-landing" style="margin-top: 15px;" onclick="window.location.href='app.html'">← Back to Dashboard</button>
+        </div>
+
+        <div class="progress-container">
+            <!-- Stats Overview -->
+            <div class="stats-overview">
+                <div class="stat-overview-card">
+                    <div class="stat-overview-icon">⚖️</div>
+                    <div class="stat-overview-value" id="currentWeight">--</div>
+                    <div class="stat-overview-label">Current Weight (kg)</div>
+                    <div class="stat-overview-change" id="weightChange">
+                        <span>--</span>
+                    </div>
+                </div>
+                <div class="stat-overview-card">
+                    <div class="stat-overview-icon">📏</div>
+                    <div class="stat-overview-value" id="currentWaist">--</div>
+                    <div class="stat-overview-label">Waist (cm)</div>
+                    <div class="stat-overview-change" id="waistChange">
+                        <span>--</span>
+                    </div>
+                </div>
+                <div class="stat-overview-card">
+                    <div class="stat-overview-icon">💪</div>
+                    <div class="stat-overview-value" id="currentChest">--</div>
+                    <div class="stat-overview-label">Chest (cm)</div>
+                    <div class="stat-overview-change" id="chestChange">
+                        <span>--</span>
+                    </div>
+                </div>
+                <div class="stat-overview-card">
+                    <div class="stat-overview-icon">📉</div>
+                    <div class="stat-overview-value" id="currentBodyFat">--</div>
+                    <div class="stat-overview-label">Body Fat (%)</div>
+                    <div class="stat-overview-change" id="bodyFatChange">
+                        <span>--</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="add-progress-btn" onclick="showAddProgressModal()">+ Add New Measurement</button>
+
+            <!-- Weight Chart -->
+            <div class="charts-section">
+                <div class="chart-header">
+                    <div class="chart-title">Weight Progress</div>
+                    <div class="chart-period-selector">
+                        <button class="period-btn" onclick="changeChartPeriod(7)">7D</button>
+                        <button class="period-btn active" onclick="changeChartPeriod(30)">30D</button>
+                        <button class="period-btn" onclick="changeChartPeriod(90)">90D</button>
+                        <button class="period-btn" onclick="changeChartPeriod(365)">1Y</button>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="weightChart" width="1000" height="400"></canvas>
+                </div>
+            </div>
+
+            <!-- Current Measurements -->
+            <div class="measurements-section">
+                <div class="section-title">Current Measurements</div>
+                <div class="measurements-grid" id="measurementsGrid">
+                    <!-- Measurements will be rendered here -->
+                </div>
+            </div>
+
+            <!-- History Timeline -->
+            <div class="history-section">
+                <div class="section-title">Measurement History</div>
+                <div class="history-timeline" id="historyTimeline">
+                    <!-- History entries will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Progress Modal -->
+    <div id="addProgressModal" class="add-progress-modal">
+        <div class="modal-content-progress">
+            <button class="modal-close" onclick="closeAddProgressModal()">×</button>
+            <h2 class="modal-title">Add New Measurement</h2>
+
+            <form id="addProgressForm" onsubmit="submitProgress(event)">
+                <!-- Basic Info -->
+                <div class="form-section">
+                    <div class="form-section-title">Basic Information</div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="progressDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Weight (kg)</label>
+                        <div class="input-with-unit">
+                            <input type="number" class="form-input" id="progressWeight" step="0.1" placeholder="75.5">
+                            <span class="input-unit">kg</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Body Fat (%)</label>
+                        <div class="input-with-unit">
+                            <input type="number" class="form-input" id="progressBodyFat" step="0.1" placeholder="15.5">
+                            <span class="input-unit">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Body Measurements -->
+                <div class="form-section">
+                    <div class="form-section-title">Body Measurements (cm)</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Chest</label>
+                            <input type="number" class="form-input" id="progressChest" step="0.1" placeholder="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Waist</label>
+                            <input type="number" class="form-input" id="progressWaist" step="0.1" placeholder="80">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Hips</label>
+                            <input type="number" class="form-input" id="progressHips" step="0.1" placeholder="95">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Thighs</label>
+                            <input type="number" class="form-input" id="progressThighs" step="0.1" placeholder="60">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Arms</label>
+                            <input type="number" class="form-input" id="progressArms" step="0.1" placeholder="35">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Calves</label>
+                            <input type="number" class="form-input" id="progressCalves" step="0.1" placeholder="38">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="form-section">
+                    <div class="form-group">
+                        <label class="form-label">Notes (optional)</label>
+                        <textarea class="form-input" id="progressNotes" rows="3" placeholder="Add any notes about your progress..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Save Measurement</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/progress-tracker.js"></script>
+
+    <script>
+        // Check auth on load
+        const token = localStorage.getItem('authToken');
+        const user = localStorage.getItem('currentUser');
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+            currentUser = JSON.parse(user);
+        }
+    </script>
+</body>
+</html>

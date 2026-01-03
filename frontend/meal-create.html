@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Meal - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <!-- Simple Nav -->
+    <nav class="landing-nav">
+        <div class="landing-logo">
+            <span>🏋️</span>
+            <span>AI Fitness</span>
+        </div>
+        <div class="landing-nav-links">
+            <button class="btn-landing" onclick="window.location.href='app.html'">← Back to App</button>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 600px;">
+            <h1 style="color: #6366f1;">🥗 Log Meal</h1>
+            <form id="mealForm">
+                <div class="form-group">
+                    <label for="mealName">Meal Name</label>
+                    <input type="text" id="mealName" required>
+                </div>
+                <div class="form-group">
+                    <label for="mealCalories">Calories</label>
+                    <input type="number" id="mealCalories" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="mealProtein">Protein (g)</label>
+                    <input type="number" id="mealProtein" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="mealCarbs">Carbs (g)</label>
+                    <input type="number" id="mealCarbs" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="mealFat">Fat (g)</label>
+                    <input type="number" id="mealFat" min="0">
+                </div>
+                <button type="submit" class="btn btn-primary">Log Meal</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+        }
+
+        document.getElementById('mealForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const name = document.getElementById('mealName').value;
+            const calories = parseInt(document.getElementById('mealCalories').value) || 0;
+            const protein = parseInt(document.getElementById('mealProtein').value) || 0;
+            const carbs = parseInt(document.getElementById('mealCarbs').value) || 0;
+            const fat = parseInt(document.getElementById('mealFat').value) || 0;
+
+            try {
+                await apiCall('/nutrition', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, calories, protein, carbs, fat })
+                });
+
+                showToast('Meal logged!', 'success');
+                setTimeout(() => window.location.href = 'app.html', 1000);
+            } catch (error) {
+                showToast(error.message || 'Failed to log meal', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+</html>

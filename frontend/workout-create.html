@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Workout - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <!-- Simple Nav -->
+    <nav class="landing-nav">
+        <div class="landing-logo">
+            <span>🏋️</span>
+            <span>AI Fitness</span>
+        </div>
+        <div class="landing-nav-links">
+            <button class="btn-landing" onclick="window.location.href='app.html'">← Back to App</button>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 600px;">
+            <h1 style="color: #6366f1;">🏋️ Create Workout</h1>
+            <form id="workoutForm">
+                <div class="form-group">
+                    <label for="workoutName">Workout Name</label>
+                    <input type="text" id="workoutName" required>
+                </div>
+                <div class="form-group">
+                    <label for="workoutDescription">Description</label>
+                    <textarea id="workoutDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="workoutExercises">Exercises (one per line)</label>
+                    <textarea id="workoutExercises" rows="5" placeholder="Example:&#10;Squats 3x10&#10;Bench Press 3x8&#10;Deadlift 3x5"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Workout</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+        }
+
+        document.getElementById('workoutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const name = document.getElementById('workoutName').value;
+            const description = document.getElementById('workoutDescription').value;
+            const exercises = document.getElementById('workoutExercises').value;
+
+            try {
+                await apiCall('/workout', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, description, exercises })
+                });
+
+                showToast('Workout created!', 'success');
+                setTimeout(() => window.location.href = 'app.html', 1000);
+            } catch (error) {
+                showToast(error.message || 'Failed to create workout', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+</html>

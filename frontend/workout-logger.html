@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Logger - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+    <style>
+        .logger-page {
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logger-header {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .logger-header h1 {
+            color: white;
+            font-size: 36px;
+            margin: 0 0 10px 0;
+        }
+
+        .logger-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .logger-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+
+        /* Main Workout Area */
+        .workout-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .workout-header {
+            margin-bottom: 25px;
+        }
+
+        .workout-title-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .workout-title-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .workout-meta {
+            display: flex;
+            gap: 15px;
+        }
+
+        .meta-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .meta-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Exercise List */
+        .exercises-list {
+            margin-bottom: 20px;
+        }
+
+        .exercise-block {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .exercise-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .exercise-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .exercise-delete-btn {
+            background: #ff6b6b;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .exercise-delete-btn:hover {
+            background: #fa5252;
+            transform: scale(1.1);
+        }
+
+        /* Sets Table */
+        .sets-table {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .sets-table th {
+            text-align: left;
+            padding: 8px;
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sets-table td {
+            padding: 8px;
+        }
+
+        .set-input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .set-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .set-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .set-row.completed {
+            opacity: 0.6;
+        }
+
+        .set-row.completed .set-input {
+            background: #f0f0f0;
+        }
+
+        .add-set-btn {
+            width: 100%;
+            padding: 10px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            background: white;
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-set-btn:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+        }
+
+        /* Exercise Notes */
+        .exercise-notes {
+            margin-top: 15px;
+        }
+
+        .notes-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Add Exercise Button */
+        .add-exercise-section {
+            margin-top: 20px;
+        }
+
+        .add-exercise-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-exercise-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Sidebar */
+        .workout-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        /* Timer Widget */
+        .timer-widget {
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .timer-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .timer-btn-start {
+            background: #51cf66;
+            color: white;
+        }
+
+        .timer-btn-pause {
+            background: #fab005;
+            color: white;
+        }
+
+        .timer-btn-reset {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .timer-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Stats Widget */
+        .stats-widget {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* Quick Add Templates */
+        .template-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .template-item {
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .template-item:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-finish {
+            flex: 2;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-finish:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(81, 207, 102, 0.4);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            color: #666;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        /* Exercise Selector Modal */
+        .exercise-selector-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .exercise-selector-modal.show {
+            display: flex;
+        }
+
+        .selector-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .selector-search {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .selector-search:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .selector-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .selector-exercise {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .selector-exercise:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .selector-exercise-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .selector-exercise-category {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 968px) {
+            .logger-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <div class="logger-page">
+        <div class="logger-header">
+            <h1>🏋️ Log Workout</h1>
+            <p>Track your sets, reps, and weights</p>
+            <button class="btn-landing" style="margin-top: 15px;" onclick="window.location.href='app.html'">← Back to Dashboard</button>
+        </div>
+
+        <div class="logger-container">
+            <!-- Main Workout Area -->
+            <div class="workout-area">
+                <div class="workout-header">
+                    <input type="text" class="workout-title-input" id="workoutTitle" placeholder="Workout Name (e.g., Chest & Triceps)">
+                    <div class="workout-meta">
+                        <input type="date" class="meta-input" id="workoutDate">
+                        <input type="time" class="meta-input" id="workoutTime">
+                    </div>
+                </div>
+
+                <div class="exercises-list" id="exercisesList">
+                    <!-- Exercise blocks will be added here -->
+                </div>
+
+                <div class="add-exercise-section">
+                    <button class="add-exercise-btn" onclick="showExerciseSelector()">+ Add Exercise</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-finish" onclick="finishWorkout()">Finish Workout</button>
+                    <button class="btn-cancel" onclick="cancelWorkout()">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="workout-sidebar">
+                <!-- Timer Widget -->
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Workout Timer</div>
+                    <div class="timer-widget">
+                        <div class="timer-display" id="timerDisplay">00:00</div>
+                        <div class="timer-controls">
+                            <button class="timer-btn timer-btn-start" id="timerStart" onclick="startTimer()">Start</button>
+                            <button class="timer-btn timer-btn-pause" id="timerPause" onclick="pauseTimer()" style="display: none;">Pause</button>
+                            <button class="timer-btn timer-btn-reset" onclick="resetTimer()">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Widget -->
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Session Stats</div>
+                    <div class="stats-widget">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalExercises">0</div>
+                            <div class="stat-label">Exercises</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalSets">0</div>
+                            <div class="stat-label">Total Sets</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalReps">0</div>
+                            <div class="stat-label">Total Reps</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalVolume">0</div>
+                            <div class="stat-label">Volume (kg)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Templates -->
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Quick Templates</div>
+                    <div class="template-list">
+                        <div class="template-item" onclick="loadTemplate('push')">Push Day (Chest/Shoulders/Triceps)</div>
+                        <div class="template-item" onclick="loadTemplate('pull')">Pull Day (Back/Biceps)</div>
+                        <div class="template-item" onclick="loadTemplate('legs')">Leg Day</div>
+                        <div class="template-item" onclick="loadTemplate('upper')">Upper Body</div>
+                        <div class="template-item" onclick="loadTemplate('lower')">Lower Body</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exercise Selector Modal -->
+    <div id="exerciseSelectorModal" class="exercise-selector-modal">
+        <div class="selector-modal-content">
+            <button class="modal-close" style="float: right;" onclick="closeExerciseSelector()">×</button>
+            <h2 style="margin-bottom: 20px; clear: both;">Select Exercise</h2>
+
+            <input type="text" class="selector-search" id="exerciseSearch" placeholder="Search exercises...">
+
+            <div class="selector-grid" id="exerciseSelectorGrid">
+                <!-- Exercises will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/workout-logger.js"></script>
+
+    <script>
+        // Check auth on load
+        const token = localStorage.getItem('authToken');
+        const user = localStorage.getItem('currentUser');
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+            currentUser = JSON.parse(user);
+        }
+    </script>
+</body>
+</html>

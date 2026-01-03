@@ -135,3 +135,90 @@ async def services_chat(request: ChatRequest, user: Optional[User] = Depends(cur
         fat=macros["fat"],
         carbs=macros["carbs"],
     )
+
+
+async def services_demo_chat(request: ChatRequest) -> ChatResponse:
+    """Demo chat service without authentication - uses generic user profile"""
+    try:
+        # Use generic values for demo
+        demo_bmr = calculate_bmr(70, 170, 30, "male")  # Generic profile
+        demo_tdee = calculate_tdee(demo_bmr, "medium")
+        demo_calories = adjust_calories(demo_tdee, "maintain")
+        demo_macros = split_macros(demo_calories)
+    except (ValueError, ZeroDivisionError) as e:
+        logger.error(f"Calculation error in demo chat: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error calculating nutritional values"
+        )
+
+    prompt = f"""
+    You are a fitness and nutrition assistant helping a potential new user.
+
+    Generic profile (for demo purposes):
+    - Age: 30 years
+    - Weight: 70 kg
+    - Height: 170 cm
+    - Goal: maintain weight
+    - Activity level: moderate
+
+    Question: {request.message}
+
+    Please provide a helpful, practical recommendation. Keep it concise and actionable.
+    If it's about meal planning, suggest specific foods and portions.
+    If it's about workouts, provide exercises with sets and reps.
+
+    Important: End your response with a friendly note mentioning they can sign up for a personalized experience.
+    """
+
+    try:
+        messages = [
+            {"role": "system", "content": "You are a helpful fitness and nutrition assistant for demo users."},
+            {"role": "user", "content": prompt}
+        ]
+
+        response = await call_openai_with_retry(
+            open_ai_client,
+            OPENAI_MODEL,
+            messages,
+            temperature=0.3,
+            max_tokens=500  # Shorter responses for demo
+        )
+
+        reply = response.choices[0].message.content
+
+        if not reply or len(reply.strip()) == 0:
+            raise ValueError("Empty response from OpenAI")
+
+    except RateLimitError as e:
+        logger.error(f"OpenAI rate limit exceeded in demo: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests. Please try again later."
+        )
+    except APIConnectionError as e:
+        logger.error(f"OpenAI connection error in demo: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to connect to AI service. Please try again later."
+        )
+    except (APIError, OpenAIError) as e:
+        logger.error(f"OpenAI error in demo: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error communicating with AI service"
+        )
+    except TimeoutError:
+        logger.error("OpenAI request timeout in demo")
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail="AI service timeout. Please try again."
+        )
+
+    return ChatResponse(
+        reply=reply,
+        calories=round(demo_calories),
+        protein=demo_macros["protein"],
+        fat=demo_macros["fat"],
+        carbs=demo_macros["carbs"],
+    )

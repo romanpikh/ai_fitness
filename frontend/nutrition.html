@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Tracker - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+    <style>
+        .nutrition-page {
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nutrition-header {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .nutrition-header h1 {
+            color: white;
+            font-size: 36px;
+            margin: 0 0 10px 0;
+        }
+
+        .nutrition-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .nutrition-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Daily Summary */
+        .daily-summary {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .date-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .current-date {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .date-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .date-nav-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: #f0f0f0;
+            color: #667eea;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .date-nav-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Calorie Progress */
+        .calorie-progress {
+            margin-bottom: 30px;
+        }
+
+        .calorie-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .calorie-consumed {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .calorie-goal {
+            font-size: 18px;
+            color: #999;
+            align-self: flex-end;
+        }
+
+        .calorie-remaining {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .calorie-remaining.over {
+            color: #ff6b6b;
+        }
+
+        .calorie-remaining.under {
+            color: #51cf66;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66 0%, #40c057 100%);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .progress-fill.over {
+            background: linear-gradient(90deg, #ff6b6b 0%, #fa5252 100%);
+        }
+
+        /* Macros Grid */
+        .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .macro-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .macro-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .macro-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .macro-label {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .macro-goal {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        /* Quick Add Button */
+        .quick-add-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .quick-add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Meals Section */
+        .meals-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .meal-category {
+            margin-bottom: 30px;
+        }
+
+        .meal-category:last-child {
+            margin-bottom: 0;
+        }
+
+        .meal-category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .meal-category-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meal-category-total {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .meal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .meal-item {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .meal-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .meal-info {
+            flex: 1;
+        }
+
+        .meal-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .meal-details {
+            font-size: 13px;
+            color: #999;
+            display: flex;
+            gap: 15px;
+        }
+
+        .meal-calories {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+            margin-right: 15px;
+        }
+
+        .meal-delete {
+            background: #ff6b6b;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .meal-delete:hover {
+            background: #fa5252;
+            transform: scale(1.1);
+        }
+
+        .empty-meal {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .add-meal-btn {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            background: white;
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-meal-btn:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+        }
+
+        /* Add Meal Modal */
+        .add-meal-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .add-meal-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            float: right;
+            background: #f0f0f0;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #667eea;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            clear: both;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <div class="nutrition-page">
+        <div class="nutrition-header">
+            <h1>🥗 Nutrition Tracker</h1>
+            <p>Track your daily calories and macros</p>
+            <button class="btn-landing" style="margin-top: 15px;" onclick="window.location.href='app.html'">← Back to Dashboard</button>
+        </div>
+
+        <div class="nutrition-container">
+            <!-- Daily Summary -->
+            <div class="daily-summary">
+                <div class="date-selector">
+                    <div class="current-date" id="currentDate">Today</div>
+                    <div class="date-nav">
+                        <button class="date-nav-btn" onclick="previousDay()">←</button>
+                        <button class="date-nav-btn" onclick="nextDay()">→</button>
+                        <button class="date-nav-btn" onclick="goToToday()">Today</button>
+                    </div>
+                </div>
+
+                <!-- Calorie Progress -->
+                <div class="calorie-progress">
+                    <div class="calorie-header">
+                        <div>
+                            <div class="calorie-consumed" id="caloriesConsumed">0</div>
+                            <div class="calorie-goal">Goal: <span id="calorieGoal">2000</span> cal</div>
+                        </div>
+                        <div>
+                            <div class="calorie-remaining under" id="caloriesRemaining">2000 remaining</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Macros Grid -->
+                <div class="macros-grid">
+                    <div class="macro-card">
+                        <div class="macro-icon">🍗</div>
+                        <div class="macro-value" id="proteinValue">0</div>
+                        <div class="macro-label">Protein</div>
+                        <div class="macro-goal">Goal: <span id="proteinGoal">150</span>g</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="macro-icon">🍞</div>
+                        <div class="macro-value" id="carbsValue">0</div>
+                        <div class="macro-label">Carbs</div>
+                        <div class="macro-goal">Goal: <span id="carbsGoal">200</span>g</div>
+                    </div>
+                    <div class="macro-card">
+                        <div class="macro-icon">🥑</div>
+                        <div class="macro-value" id="fatsValue">0</div>
+                        <div class="macro-label">Fats</div>
+                        <div class="macro-goal">Goal: <span id="fatsGoal">65</span>g</div>
+                    </div>
+                </div>
+
+                <button class="quick-add-btn" onclick="showAddMealModal()">+ Add Meal</button>
+            </div>
+
+            <!-- Meals Section -->
+            <div class="meals-section">
+                <!-- Breakfast -->
+                <div class="meal-category">
+                    <div class="meal-category-header">
+                        <div class="meal-category-title">
+                            <span>🌅</span>
+                            <span>Breakfast</span>
+                        </div>
+                        <div class="meal-category-total" id="breakfastTotal">0 cal</div>
+                    </div>
+                    <div class="meal-list" id="breakfastList">
+                        <div class="empty-meal">No meals added</div>
+                    </div>
+                    <button class="add-meal-btn" onclick="showAddMealModal('breakfast')">+ Add to Breakfast</button>
+                </div>
+
+                <!-- Lunch -->
+                <div class="meal-category">
+                    <div class="meal-category-header">
+                        <div class="meal-category-title">
+                            <span>☀️</span>
+                            <span>Lunch</span>
+                        </div>
+                        <div class="meal-category-total" id="lunchTotal">0 cal</div>
+                    </div>
+                    <div class="meal-list" id="lunchList">
+                        <div class="empty-meal">No meals added</div>
+                    </div>
+                    <button class="add-meal-btn" onclick="showAddMealModal('lunch')">+ Add to Lunch</button>
+                </div>
+
+                <!-- Dinner -->
+                <div class="meal-category">
+                    <div class="meal-category-header">
+                        <div class="meal-category-title">
+                            <span>🌙</span>
+                            <span>Dinner</span>
+                        </div>
+                        <div class="meal-category-total" id="dinnerTotal">0 cal</div>
+                    </div>
+                    <div class="meal-list" id="dinnerList">
+                        <div class="empty-meal">No meals added</div>
+                    </div>
+                    <button class="add-meal-btn" onclick="showAddMealModal('dinner')">+ Add to Dinner</button>
+                </div>
+
+                <!-- Snacks -->
+                <div class="meal-category">
+                    <div class="meal-category-header">
+                        <div class="meal-category-title">
+                            <span>🍪</span>
+                            <span>Snacks</span>
+                        </div>
+                        <div class="meal-category-total" id="snacksTotal">0 cal</div>
+                    </div>
+                    <div class="meal-list" id="snacksList">
+                        <div class="empty-meal">No meals added</div>
+                    </div>
+                    <button class="add-meal-btn" onclick="showAddMealModal('snacks')">+ Add to Snacks</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Meal Modal -->
+    <div id="addMealModal" class="add-meal-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAddMealModal()">×</button>
+            <h2 class="modal-title">Add Meal</h2>
+
+            <form id="addMealForm" onsubmit="submitMeal(event)">
+                <div class="form-group">
+                    <label class="form-label">Meal Category</label>
+                    <select class="form-select" id="mealCategory" required>
+                        <option value="breakfast">Breakfast</option>
+                        <option value="lunch">Lunch</option>
+                        <option value="dinner">Dinner</option>
+                        <option value="snacks">Snacks</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Meal Name</label>
+                    <input type="text" class="form-input" id="mealName" placeholder="e.g., Chicken Breast with Rice" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Calories</label>
+                    <input type="number" class="form-input" id="mealCalories" placeholder="0" required min="0">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Protein (g)</label>
+                        <input type="number" class="form-input" id="mealProtein" placeholder="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Carbs (g)</label>
+                        <input type="number" class="form-input" id="mealCarbs" placeholder="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fats (g)</label>
+                        <input type="number" class="form-input" id="mealFats" placeholder="0" min="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes (optional)</label>
+                    <textarea class="form-textarea" id="mealNotes" rows="3" placeholder="Add any notes about this meal..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Add Meal</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/nutrition-tracker.js"></script>
+
+    <script>
+        // Check auth on load
+        const token = localStorage.getItem('authToken');
+        const user = localStorage.getItem('currentUser');
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+            currentUser = JSON.parse(user);
+        }
+    </script>
+</body>
+</html>

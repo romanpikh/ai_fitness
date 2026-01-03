@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Details - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <!-- Simple Nav -->
+    <nav class="landing-nav">
+        <div class="landing-logo">
+            <span>🏋️</span>
+            <span>AI Fitness</span>
+        </div>
+        <div class="landing-nav-links">
+            <button class="btn-landing" onclick="window.location.href='app.html'">← Back to App</button>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 800px;">
+            <h1 style="color: #6366f1;">🏋️ Workout Details</h1>
+
+            <div id="workoutDetails">
+                <p style="text-align: center; color: #999;">Loading...</p>
+            </div>
+
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="editWorkout()">Edit</button>
+                <button class="btn btn-secondary" onclick="deleteWorkout()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+        }
+
+        // Get workout ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const workoutId = urlParams.get('id');
+
+        // TODO: Load workout details
+        async function loadWorkout() {
+            // Implement this
+            showToast('Detail page coming soon!', 'success');
+        }
+
+        function editWorkout() {
+            // TODO: Implement edit
+            showToast('Edit feature coming soon!', 'success');
+        }
+
+        function deleteWorkout() {
+            // TODO: Implement delete
+            if (confirm('Delete this workout?')) {
+                showToast('Delete feature coming soon!', 'success');
+            }
+        }
+
+        loadWorkout();
+    </script>
+</body>
+</html>

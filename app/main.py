@@ -8,6 +8,8 @@ from app.routers.progress import router as progress_router
 from app.routers.workout import router as workout_router
 from app.routers.nutrition import router as nutrition_router
 from app.routers.subscription import router as subscription_router
+from app.routers.profile import router as profile_router
+from app.routers.oauth import router as oauth_router
 
 
 setup_logging()
@@ -29,6 +31,8 @@ app.include_router(progress_router, prefix="/api/v1", tags=["progress"])
 app.include_router(workout_router, prefix="/api/v1", tags=["workout"])
 app.include_router(nutrition_router, prefix="/api/v1", tags=["nutrition"])
 app.include_router(subscription_router, prefix="/api/v1", tags=["premium"])
+app.include_router(profile_router, prefix="/api/v1", tags=["profile"])
+app.include_router(oauth_router, prefix="/api/v1", tags=["oauth"])
 
 
 async def init_models():

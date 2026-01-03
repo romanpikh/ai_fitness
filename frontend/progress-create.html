@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Progress - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <!-- Simple Nav -->
+    <nav class="landing-nav">
+        <div class="landing-logo">
+            <span>🏋️</span>
+            <span>AI Fitness</span>
+        </div>
+        <div class="landing-nav-links">
+            <button class="btn-landing" onclick="window.location.href='app.html'">← Back to App</button>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 600px;">
+            <h1 style="color: #6366f1;">📊 Add Progress</h1>
+            <form id="progressForm">
+                <div class="form-group">
+                    <label for="progressWeight">Weight (kg)</label>
+                    <input type="number" id="progressWeight" step="0.1" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="progressBodyFat">Body Fat %</label>
+                    <input type="number" id="progressBodyFat" step="0.1" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="progressNotes">Notes</label>
+                    <textarea id="progressNotes" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Progress</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            authToken = token;
+        }
+
+        document.getElementById('progressForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const weight = parseFloat(document.getElementById('progressWeight').value);
+            const bodyFat = parseFloat(document.getElementById('progressBodyFat').value) || null;
+            const notes = document.getElementById('progressNotes').value;
+
+            try {
+                await apiCall('/progress', {
+                    method: 'POST',
+                    body: JSON.stringify({ weight, body_fat: bodyFat, notes })
+                });
+
+                showToast('Progress saved!', 'success');
+                setTimeout(() => window.location.href = 'app.html', 1000);
+            } catch (error) {
+                showToast(error.message || 'Failed to save progress', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+</html>

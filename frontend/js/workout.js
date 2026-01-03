@@ -32,22 +32,5 @@ function displayWorkouts(workouts) {
 }
 
 function createWorkout() {
-    const name = prompt('Enter workout name:');
-    if (!name) return;
-
-    const description = prompt('Enter workout description (optional):') || '';
-
-    showLoading();
-    apiCall('/workout', {
-        method: 'POST',
-        body: JSON.stringify({ name, description })
-    })
-        .then(() => {
-            showToast('Workout created!', 'success');
-            loadWorkouts();
-        })
-        .catch(error => {
-            showToast(error.message || 'Failed to create workout', 'error');
-        })
-        .finally(hideLoading);
+    window.location.href = 'workout-create.html';
 }

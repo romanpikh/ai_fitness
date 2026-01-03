@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Timer - AI Fitness</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/app.css">
+    <style>
+        .timer-page {
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .timer-header {
+            max-width: 800px;
+            margin: 0 auto 20px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timer-header h1 {
+            color: white;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .timer-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Timer Display */
+        .timer-display {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 60px 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .timer-label {
+            font-size: 18px;
+            color: #999;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .timer-time {
+            font-size: 96px;
+            font-weight: 700;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            line-height: 1;
+            margin-bottom: 30px;
+            letter-spacing: 8px;
+        }
+
+        .timer-time.running {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer-time.warning {
+            color: #ff6b6b;
+            animation: pulse-warning 1s infinite;
+        }
+
+        @keyframes pulse-warning {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Timer Controls */
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            width: 80px;
+            height: 80px;
+            border: none;
+            border-radius: 50%;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(81, 207, 102, 0.4);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #ffd43b 0%, #fab005 100%);
+            color: white;
+        }
+
+        .btn-pause:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 212, 59, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ff6b6b 0%, #fa5252 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Preset Timers */
+        .preset-timers {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .preset-timers h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .preset-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .preset-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        /* Interval Settings */
+        .interval-settings {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            display: none;
+        }
+
+        .interval-settings.show {
+            display: block;
+        }
+
+        .interval-settings h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .setting-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .setting-input input {
+            width: 80px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .interval-display {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .round-counter {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .phase-label {
+            font-size: 16px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Stats */
+        .timer-stats {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animated">
+        <div class="bg-orb orb1"></div>
+        <div class="bg-orb orb2"></div>
+        <div class="bg-orb orb3"></div>
+    </div>
+
+    <div class="timer-page">
+        <div class="timer-header">
+            <h1>⏱️ Workout Timer</h1>
+            <button class="btn-landing" onclick="window.location.href='app.html'">← Back</button>
+        </div>
+
+        <div class="timer-container">
+            <!-- Mode Selector -->
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="stopwatch">
+                    ⏱️ Stopwatch
+                </button>
+                <button class="mode-btn" data-mode="countdown">
+                    ⏲️ Rest Timer
+                </button>
+                <button class="mode-btn" data-mode="interval">
+                    🔄 Interval
+                </button>
+            </div>
+
+            <!-- Timer Display -->
+            <div class="timer-display">
+                <div class="timer-label" id="timerLabel">Stopwatch</div>
+                <div class="timer-time" id="timerDisplay">00:00:00</div>
+
+                <!-- Interval Info -->
+                <div class="interval-display" id="intervalInfo" style="display: none;">
+                    <div class="round-counter" id="roundCounter">Round 1 / 5</div>
+                    <div class="phase-label" id="phaseLabel">WORK</div>
+                </div>
+
+                <!-- Controls -->
+                <div class="timer-controls">
+                    <button class="control-btn btn-start" id="startBtn" onclick="startTimer()">▶️</button>
+                    <button class="control-btn btn-pause" id="pauseBtn" onclick="pauseTimer()" style="display: none;">⏸️</button>
+                    <button class="control-btn btn-reset" onclick="resetTimer()">🔄</button>
+                </div>
+            </div>
+
+            <!-- Preset Timers (for countdown mode) -->
+            <div class="preset-timers" id="presetTimers" style="display: none;">
+                <h3>Quick Rest Timers</h3>
+                <div class="preset-buttons">
+                    <button class="preset-btn" onclick="setPreset(30)">30s</button>
+                    <button class="preset-btn" onclick="setPreset(60)">1 min</button>
+                    <button class="preset-btn" onclick="setPreset(90)">1.5 min</button>
+                    <button class="preset-btn" onclick="setPreset(120)">2 min</button>
+                    <button class="preset-btn" onclick="setPreset(180)">3 min</button>
+                    <button class="preset-btn" onclick="setPreset(300)">5 min</button>
+                </div>
+            </div>
+
+            <!-- Interval Settings -->
+            <div class="interval-settings" id="intervalSettings">
+                <h3>⚙️ Interval Settings</h3>
+                <div class="setting-row">
+                    <div class="setting-label">Work Time</div>
+                    <div class="setting-input">
+                        <input type="number" id="workTime" value="45" min="1"> seconds
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">Rest Time</div>
+                    <div class="setting-input">
+                        <input type="number" id="restTime" value="15" min="1"> seconds
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">Rounds</div>
+                    <div class="setting-input">
+                        <input type="number" id="rounds" value="8" min="1" max="99">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="timer-stats" id="timerStats" style="display: none;">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSets">0</div>
+                    <div class="stat-label">Total Sets</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalTime">0:00</div>
+                    <div class="stat-label">Total Time</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="avgRest">0:00</div>
+                    <div class="stat-label">Avg Rest</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Audio for notifications -->
+    <audio id="beepSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBzGJ0fPTgjMGHm7A7+OZUQ0PVKni77BdGAk9ltv0yHYpBSl+zPDajkELEluw6uysWBELTqHh8bllHgU2k9jz0HwqBiV3wO/mnlQNDlGm4PG0YhsGN5DX88x5KwUle8rx3pFCD Q==" type="audio/wav">
+    </audio>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/timer.js"></script>
+</body>
+</html>
